@@ -374,7 +374,7 @@
         track(p, 'click');
         api('apply', { code: p.coupon || t.getAttribute('data-code') || '' }).then(function (r) {
           t.textContent = r.ok ? (I.applied || 'Applied') : (I.error || 'Error');
-          if (r.ok && w.prestashop && w.prestashop.emit) w.prestashop.emit('updateCart', { reason: { linkAction: 'popupstudio' } });
+          if (r.ok && w.prestashop && w.prestashop.emit) w.prestashop.emit('updateCart', { reason: { linkAction: 'popupstudio' }, resp: { success: true, cart: w.prestashop.cart } });
         });
         break;
       case 'addcart':
@@ -431,7 +431,9 @@
       .then(function (r) { return r.json(); })
       .then(function (r) {
         btn.disabled = false;
-        if (w.prestashop && w.prestashop.emit) w.prestashop.emit('updateCart', { reason: { idProduct: id, linkAction: 'add-to-cart', cart: r.cart }, resp: r });
+        // Out of stock, minimum quantity…: PrestaShop's own message, in the visitor's language.
+        if (r.hasError || !r.success) { btn.textContent = (r.errors && Object.values(r.errors)[0]) || I.error || 'Error'; return; }
+        if (w.prestashop && w.prestashop.emit) w.prestashop.emit('updateCart', { reason: { idProduct: r.id_product || id, idProductAttribute: r.id_product_attribute || 0, idCustomization: r.id_customization || 0, linkAction: 'add-to-cart', cart: r.cart }, resp: r });
         btn.textContent = '✓';
       })
       .catch(function () { btn.disabled = false; });
